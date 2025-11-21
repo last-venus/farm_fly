@@ -1,0 +1,16 @@
+{
+    "python.autoComplete.extraPaths": [
+        "/home/fractal/catkin_ws/devel/lib/python3/dist-packages",
+        "/home/fractal/flm_ws/devel/lib/python3/dist-packages",
+        "/home/fractal/livox_ros_driver2/devel/lib/python3/dist-packages",
+        "/opt/ros/noetic/lib/python3/dist-packages",
+        "/home/fractal/IntelligentUAVChampionshipBase/flm_dev/devel/lib/python3/dist-packages"
+    ],
+    "python.analysis.extraPaths": [
+        "/home/fractal/catkin_ws/devel/lib/python3/dist-packages",
+        "/home/fractal/flm_ws/devel/lib/python3/dist-packages",
+        "/home/fractal/livox_ros_driver2/devel/lib/python3/dist-packages",
+        "/opt/ros/noetic/lib/python3/dist-packages",
+        "/home/fractal/IntelligentUAVChampionshipBase/flm_dev/devel/lib/python3/dist-packages"
+    ]
+}

@@ -1,0 +1,6 @@
+<launch>
+   <node pkg="drone_fsm" type="drone_fsm.py" name="drone_fsm" output="screen">
+     <rosparam file="$(find drone_fsm)/config/2.yaml" command="load" /> 
+   </node>
+   <!-- <node pkg="rviz" type="rviz" name="rviz" args="-d $(find drone_fsm)/launch/farm.rviz" /> -->
+</launch>

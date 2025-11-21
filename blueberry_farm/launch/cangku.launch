@@ -1,0 +1,42 @@
+<?xml version="1.0"?>
+<launch>
+    <arg name="use_sim_time" default="true" />
+    <arg name="gui" default="true" />
+    <arg name="headless" default="false" />
+    <arg name="world_name" default="$(find mavlink_sitl_gazebo)/worlds/anchuan.world"/>
+
+    <!-- PX4 无人机 -->
+    <arg name="x" default="2.0"/>
+    <arg name="y" default="1.0"/>
+    <arg name="z" default="0.2"/>
+    <arg name="R" default="0"/>
+    <arg name="P" default="0"/>
+    <arg name="Y" default="0"/>
+    <arg name="vehicle" default="farmfly"/>
+    <arg name="est" default="ekf2"/>
+    <arg name="sdf" default="$(find mavlink_sitl_gazebo)/models/farm_livox_mid360_two/farm_livox_mid360_two.sdf"/>
+    <arg name="fcu_url" default="udp://:24540@localhost:34580"/>
+    <arg name="respawn_mavros" default="false"/>
+
+    <!-- 用 PX4 自带的 Gazebo 启动 -->
+    <include file="$(find px4)/launch/posix_sitl.launch">
+        <arg name="x" value="$(arg x)"/>
+        <arg name="y" value="$(arg y)"/>
+        <arg name="z" value="$(arg z)"/>
+        <arg name="R" value="$(arg R)"/>
+        <arg name="P" value="$(arg P)"/>
+        <arg name="Y" value="$(arg Y)"/>
+        <arg name="vehicle" value="$(arg vehicle)"/>
+        <arg name="sdf" value="$(arg sdf)"/>   
+        <arg name="gui" value="$(arg gui)"/>
+        <arg name="world" value="$(arg world_name)"/>
+    </include>
+
+    <!-- 启动 MAVROS -->
+    <include file="$(find mavros)/launch/px4.launch">
+        <arg name="gcs_url" value=""/>
+        <arg name="fcu_url" value="$(arg fcu_url)"/>
+        <arg name="respawn_mavros" value="$(arg respawn_mavros)"/>
+    </include>
+</launch>
+

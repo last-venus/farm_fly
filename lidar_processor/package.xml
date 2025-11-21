@@ -1,0 +1,33 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>lidar_processor</name>
+  <version>0.0.1</version>
+  <description>Dual lidar point cloud processing and world frame transformation</description>
+
+  <maintainer email="fractal@todo.todo">fractal</maintainer>
+  <license>MIT</license>
+
+  <!-- build tool -->
+  <buildtool_depend>catkin</buildtool_depend>
+
+  <!-- build dependencies -->
+  <build_depend>roscpp</build_depend>
+  <build_depend>sensor_msgs</build_depend>
+  <build_depend>nav_msgs</build_depend>
+  <build_depend>pcl_ros</build_depend>
+  <build_depend>pcl_conversions</build_depend>
+  <build_depend>tf</build_depend>
+
+  <!-- run dependencies -->
+  <exec_depend>roscpp</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>
+  <exec_depend>nav_msgs</exec_depend>
+  <exec_depend>pcl_ros</exec_depend>
+  <exec_depend>pcl_conversions</exec_depend>
+  <exec_depend>tf</exec_depend>
+  <depend>livox_ros_driver2</depend>
+
+  <export>
+  </export>
+</package>
+

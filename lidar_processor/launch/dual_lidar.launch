@@ -1,0 +1,33 @@
+<launch>
+    <!-- 启动 dual_lidar_processor 节点 -->
+    <node pkg="lidar_processor" type="dual_lidar_processor" name="dual_lidar_processor" output="screen">
+
+    <!-- lidar1 补偿外参（弧度） -->
+        <param name="lidar1_fix/roll"  value="0.0"/>
+        <param name="lidar1_fix/pitch" value="0.523"/>
+        <param name="lidar1_fix/yaw"   value="0.0"/>
+        <param name="lidar1_fix/x"     value="0.0"/>
+        <param name="lidar1_fix/y"     value="0.0"/>
+        <param name="lidar1_fix/z"     value="0.0"/>
+
+        <!-- lidar2 补偿外参（弧度） -->
+        <param name="lidar2_fix/roll"  value="0.0"/>
+        <param name="lidar2_fix/pitch" value="1.57"/>
+        <param name="lidar2_fix/yaw"   value="0.0"/>
+        <param name="lidar2_fix/x"     value="0.11"/>
+        <param name="lidar2_fix/y"     value="0.0"/>
+        <param name="lidar2_fix/z"     value="0.0"/>
+
+        <!-- 雷达盲区 -->
+        <param name="lidar1_blind_zone" value="0.5"/>
+        <param name="lidar2_blind_zone" value="0.5"/>
+
+        <!-- 点云同步参数 -->
+        <param name="sync_queue_size" value="10"/>
+        <param name="sync_slop" value="0.05"/>
+
+    </node>
+
+    <!-- 启动 RViz -->
+    <node pkg="rviz" type="rviz" name="rviz" args="-d $(find lidar_processor)/launch/lidar_cloud.rviz" output="screen"/>
+</launch>

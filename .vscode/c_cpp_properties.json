@@ -1,0 +1,44 @@
+{
+  "configurations": [
+    {
+      "browse": {
+        "databaseFilename": "${default}",
+        "limitSymbolsToIncludedHeaders": false
+      },
+      "includePath": [
+        "/home/fractal/flm_ws/devel/include/**",
+        "/home/fractal/catkin_ws/devel/include/**",
+        "/home/fractal/livox_ros_driver2/devel/include/**",
+        "/opt/ros/noetic/include/**",
+        "/home/fractal/IntelligentUAVChampionshipBase/flm_dev/devel/include/**",
+        "/home/fractal/IntelligentUAVChampionshipBase/flm_dev/src/basic_dev/include/**",
+        "/home/fractal/catkin_ws/src/far_planner/src/boundary_handler/include/**",
+        "/home/fractal/catkin_ws/src/far_planner/src/far_planner/include/**",
+        "/home/fractal/IntelligentUAVChampionshipBase/flm_dev/src/FAST_LIO/include/**",
+        "/home/fractal/catkin_ws/src/Fiesta/include/**",
+        "/home/fractal/catkin_ws/src/gazebo_ros_pkgs/gazebo_plugins/include/**",
+        "/home/fractal/catkin_ws/src/gazebo_ros_pkgs/gazebo_ros/include/**",
+        "/home/fractal/catkin_ws/src/gazebo_ros_pkgs/gazebo_ros_control/include/**",
+        "/home/fractal/catkin_ws/src/far_planner/src/goalpoint_rviz_plugin/include/**",
+        "/home/fractal/catkin_ws/src/far_planner/src/graph_decoder/include/**",
+        "/home/fractal/IntelligentUAVChampionshipBase/flm_dev/src/IPC-3D/IPC/include/**",
+        "/home/fractal/flm_ws/src/keyboard_pos_ctr/include/**",
+        "/home/fractal/catkin_ws/src/libobjecttracker/include/**",
+        "/home/fractal/livox_ws/src/livox_laser_simulation/include/**",
+        "/home/fractal/IntelligentUAVChampionshipBase/flm_dev/src/numget/include/**",
+        "/home/fractal/catkin_ws/src/realsense_ros_gazebo/include/**",
+        "/home/fractal/flm_ws/src/rog_map/include/**",
+        "/home/fractal/flm_ws/src/super_planner/include/**",
+        "/home/fractal/catkin_ws/src/autonomous_exploration_development_environment/src/velodyne_simulator/velodyne_gazebo_plugins/include/**",
+        "/home/fractal/catkin_ws/src/autonomous_exploration_development_environment/src/waypoint_rviz_plugin/include/**",
+        "/usr/include/**"
+      ],
+      "name": "ROS",
+      "intelliSenseMode": "gcc-x64",
+      "compilerPath": "/usr/bin/gcc",
+      "cStandard": "gnu11",
+      "cppStandard": "c++14"
+    }
+  ],
+  "version": 4
+}
