@@ -102,17 +102,17 @@ class WaypointPlanner:
         bottom = canvas_h - eff_margin
 
         # 画网格
-        for i in range(self.length + 1):
-            x = left + i * eff_grid
+        for i in range(-self.length//2, self.length//2 + 1):
+            x = canvas_w/2 + i * eff_grid
             self.canvas.create_line(x, eff_margin, x, canvas_h - eff_margin, fill="#e0e0e0")
-            if i < self.length:
-                self.canvas.create_text(x + eff_grid/2, canvas_h - eff_margin + 10, text=str(i), fill="#333", font=("Arial", 8))
+            if i != 0:
+                self.canvas.create_text(x, canvas_h/2 + 12, text=str(i), fill="#333", font=("Arial", 8))
 
-        for j in range(self.width + 1):
-            y = bottom - j * eff_grid
-            self.canvas.create_line(left, y, left + self.length * eff_grid, y, fill="#e0e0e0")
-            if j < self.width:
-                self.canvas.create_text(left - 12, y - eff_grid/2, text=str(j), fill="#333", font=("Arial", 8))
+        for j in range(-self.width//2, self.width//2 + 1):
+            y = canvas_h/2 - j * eff_grid
+            self.canvas.create_line(eff_margin, y, canvas_w - eff_margin, y, fill="#e0e0e0")
+            if j != 0:
+                self.canvas.create_text(canvas_w/2 - 12, y, text=str(j), fill="#333", font=("Arial", 8))
 
         # 画航线
         if len(self.waypoints) >= 2:
@@ -140,20 +140,26 @@ class WaypointPlanner:
     def grid_to_canvas(self, gx, gy):
         eff_grid = self.grid_size * self.scale_factor
         eff_margin = self.margin * self.scale_factor
+        canvas_w = eff_margin*2 + self.length * eff_grid
         canvas_h = eff_margin*2 + self.width * eff_grid
-        cx = eff_margin + gx * eff_grid + eff_grid / 2
-        cy = canvas_h - eff_margin - gy * eff_grid - eff_grid / 2
+        cx = canvas_w / 2 + gx * eff_grid
+        cy = canvas_h / 2 - gy * eff_grid
         return cx, cy
+
 
     def canvas_to_grid(self, cx, cy):
         eff_grid = self.grid_size * self.scale_factor
         eff_margin = self.margin * self.scale_factor
+        canvas_w = eff_margin*2 + self.length * eff_grid
         canvas_h = eff_margin*2 + self.width * eff_grid
-        gx = int(round((cx - eff_margin - eff_grid/2) / eff_grid))
-        gy = int(round((canvas_h - eff_margin - cy - eff_grid/2) / eff_grid))
-        gx = max(0, min(self.length - 1, gx))
-        gy = max(0, min(self.width - 1, gy))
+        gx = int(round((cx - canvas_w/2) / eff_grid))
+        gy = int(round((canvas_h/2 - cy) / eff_grid))
+        # 限制范围
+        gx = max(-self.length//2, min(self.length//2, gx))
+        gy = max(-self.width//2, min(self.width//2, gy))
         return gx, gy
+
+
 
     # ------------------ 航点操作 ------------------
     def add_waypoint_at(self, gx, gy, reorder=True):

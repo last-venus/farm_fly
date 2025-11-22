@@ -19,7 +19,7 @@
     <arg name="z" default="0.2"/>
     <arg name="R" default="0"/>
     <arg name="P" default="0"/>
-    <arg name="Y" default="0"/>
+    <arg name="Y" default="1.57"/>
     <arg name="vehicle" default="farmfly"/>
     <arg name="est" default="ekf2"/>
     <arg name="sdf" default="$(find mavlink_sitl_gazebo)/models/farm_livox_mid360_two/farm_livox_mid360_two.sdf"/>
