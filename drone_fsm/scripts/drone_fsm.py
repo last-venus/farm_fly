@@ -12,6 +12,11 @@ from mavros_msgs.srv import CommandBool, SetMode
 from nav_msgs.msg import Path
 import math
 import tf.transformations as tft
+import open3d as o3d
+import numpy as np
+from sensor_msgs.msg import PointCloud2
+import sensor_msgs.point_cloud2 as pc2
+from collections import deque
 
 
 class DroneFSM:
@@ -24,6 +29,7 @@ class DroneFSM:
 
         rospy.Subscriber("/mavros/state", State, self.state_cb)
         rospy.Subscriber("/mavros/local_position/pose", PoseStamped, self.pose_cb)
+        rospy.Subscriber("/lidar_world_merged", PointCloud2, self.cloud_cb, queue_size=1)
 
         # ======== 发布器 ========
         self.setpoint_pub = rospy.Publisher("/mavros/setpoint_position/local", PoseStamped, queue_size=10)
@@ -45,6 +51,17 @@ class DroneFSM:
         self.land_yaw_param = rospy.get_param("~land_yaw", None)
         self.tolerance = rospy.get_param("~tolerance", 1.0)
         self.land_height = rospy.get_param("~land_height", 1.0)
+
+        # 仿地飞行参数
+        self.follow_height = rospy.get_param("~follow_height", 2.5)
+        self.search_radius = rospy.get_param("~search_radius", 2.5)
+        self.max_climb_rate = rospy.get_param("~max_climb_rate", 0.8)
+        self.max_descend_rate = rospy.get_param("~max_descend_rate", 0.2)
+
+        # ===== 点云缓存 =====
+        self.cloud_buffer = deque(maxlen=10)
+        self.latest_cloud_time = None
+        self.smooth_z = None
 
         # ======== 状态变量 ========
         self.wp_index = 0
@@ -74,6 +91,33 @@ class DroneFSM:
             (_, _, self.init_yaw) = tft.euler_from_quaternion([q.x, q.y, q.z, q.w])
             self.init_yaw_received = True
             rospy.loginfo("✅ 初始航向记录: %.2f rad", self.init_yaw)
+
+    def cloud_cb(self, msg):
+        gen = pc2.read_points(msg, field_names=("x", "y", "z"), skip_nans=True)
+        pts = np.array(list(gen))
+        if pts.shape[0] < 50:
+            return
+
+        # 取无人机周围区域
+        px = self.pose.pose.position.x
+        py = self.pose.pose.position.y
+
+        xmin = px - self.search_radius
+        xmax = px + self.search_radius
+        ymin = py - self.search_radius
+        ymax = py + self.search_radius
+
+        mask = (
+            (pts[:, 0] > xmin) & (pts[:, 0] < xmax) &
+            (pts[:, 1] > ymin) & (pts[:, 1] < ymax)
+        )
+        local_pts = pts[mask]
+
+        if local_pts.shape[0] < 10:
+            return
+
+        self.cloud_buffer.append(local_pts)
+        self.latest_cloud_time = rospy.Time.now()
 
     # ================= 基础工具函数 =================
     def set_target_position(self, x, y, z):
@@ -144,8 +188,6 @@ class DroneFSM:
             self.rate.sleep()
         rospy.loginfo("✅ FCU connected!")
 
-
-
         last_req = rospy.Time.now()
 
         while not rospy.is_shutdown():
@@ -168,7 +210,6 @@ class DroneFSM:
                 self.set_target_position(0, 0, self.takeoff_height)
 
                 if self.init_yaw_received and not self.takeoff_yaw_set:
-
                     if self.takeoff_yaw_param is not None:
                         yaw = float(self.takeoff_yaw_param)
                         src = "参数"
@@ -193,12 +234,44 @@ class DroneFSM:
             elif self.state == "MOVE":
                 if self.wp_index < len(self.path):
                     x, y, z = self.path[self.wp_index]
-                    self.set_target_position(x, y, z)
+                    target_z = z  # 默认航点高度
 
+                    # ===== 仿地飞行逻辑 =====
+                    if len(self.cloud_buffer) >= 3 and self.latest_cloud_time is not None:
+                        age = (rospy.Time.now() - self.latest_cloud_time).to_sec()
+                        if age < 0.5:
+                            merged = np.vstack(self.cloud_buffer)
+                            zs = merged[:, 2]
+                            if len(zs) > 20:
+                                z_th = np.percentile(zs, 90)
+                                high_pts = zs[zs >= z_th]
+                                obstacle_z = np.mean(high_pts)
+
+                                desired_z = obstacle_z + self.follow_height
+
+                                if self.smooth_z is None:
+                                    self.smooth_z = desired_z
+                                else:
+                                    dt = 1.0 / 50.0
+
+                                    if desired_z > self.smooth_z:
+                                        max_step = self.max_climb_rate * dt
+                                    else:
+                                        max_step = self.max_descend_rate * dt
+
+                                    diff = desired_z - self.smooth_z
+                                    diff = max(min(diff, max_step), -max_step)
+                                    self.smooth_z += diff
+
+                                target_z = max(self.smooth_z, z)
+
+                    self.set_target_position(x, y, target_z)
+
+                    # ===== 原航点逻辑 =====
                     if self.reached(self.target):
-
                         if self.stop_start_time is None:
                             self.stop_start_time = rospy.Time.now()
+                            x, y, z = self.path[self.wp_index]
                             rospy.loginfo(f"[FSM] Reached WP {self.wp_index}: ({x:.1f},{y:.1f},{z:.1f}) ✅ Start stop timer")
 
                             if self.wp_index + 1 < len(self.path):
